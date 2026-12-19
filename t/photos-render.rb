@@ -1,0 +1,71 @@
+require "fileutils"
+require "json"
+require "nokogiri"
+require "tmpdir"
+
+def check(condition, message)
+  abort message unless condition
+end
+
+def build(source, destination)
+  built = system(
+    {"JEKYLL_ENV" => "production"},
+    "bundle", "exec", "jekyll", "build", "--source", source,
+    "--destination", destination, "--baseurl", ""
+  )
+  check(built, "Jekyll build failed")
+  html = File.read(File.join(destination, "snapping", "index.html"))
+  check(!html.match?(/juicer/i), "Juicer still appears in the rendered page")
+  check(html.include?("Pixel 10 Pro") && html.include?("flickr.com"), "Snapping intro changed")
+  Nokogiri::HTML(html)
+end
+
+fixtures = File.expand_path("fixtures", __dir__)
+sample = JSON.parse(File.read(File.join(fixtures, "graph.json"))).fetch("data")
+Dir.mktmpdir("photos-render-") do |dir|
+  source = File.join(dir, "docs")
+  destination = File.join(dir, "_site")
+  FileUtils.mkdir_p(source)
+  Dir.children(Dir.pwd).each do |name|
+    next if name.start_with?(".") || name == "_site"
+    FileUtils.cp_r(name, source)
+  end
+
+  data = File.join(source, "_data", "photos.json")
+  FileUtils.rm_f(data)
+  fallback = build(source, destination)
+  check(fallback.at_css('a[href="https://www.instagram.com/davorg/"]'), "Missing profile fallback")
+  check(!fallback.at_css(".instagram-gallery"), "An empty gallery was rendered")
+
+  images = File.join(source, "images", "instagram")
+  FileUtils.mkdir_p(images)
+  photos = sample.map do |post|
+    name = "#{post.fetch("id")}.jpg"
+    FileUtils.cp(File.join(fixtures, "still.jpg"), File.join(images, name))
+    {
+      id: post.fetch("id"), caption: post.fetch("caption", ""), timestamp: post.fetch("timestamp"),
+      type: post.fetch("media_type"), permalink: post.fetch("permalink"), image: "/images/instagram/#{name}"
+    }
+  end
+  File.write(data, JSON.generate(photos))
+  page = build(source, destination)
+  tiles = page.css(".instagram-gallery figure")
+  check(tiles.size == 10, "Expected one tile per fixture")
+  check(page.at_css('link[href="/assets/css/photos.css"]'), "Missing local gallery CSS")
+  check(tiles[0].at_css("figcaption").text == photos[0][:caption], "Caption did not round-trip")
+  check(!tiles[0].at_css("script"), "Caption HTML was rendered")
+  check(!tiles[3].at_css("figcaption"), "Missing captions should omit figcaption")
+  check(tiles[1].at_css(".instagram-gallery__type").text == "Video", "Video marker missing")
+  check(tiles[4].at_css(".instagram-gallery__type").text == "Carousel", "Carousel marker missing")
+  tiles.zip(photos).each do |tile, photo|
+    link = tile.at_css("a")
+    image = link.at_css("img")
+    check(link["href"] == photo[:permalink] && link["aria-label"].end_with?("View on Instagram"),
+          "Missing permalink or accessible name")
+    check(image["src"] == photo[:image] && image["loading"] == "lazy", "Expected a local lazy-loaded still")
+    check(File.file?(File.join(destination, image["src"])), "A gallery image is missing from the site")
+  end
+  check(!page.at_css(".instagram-gallery script"), "Gallery depends on JavaScript")
+end
+
+puts "Gallery rendering passed with and without generated data."

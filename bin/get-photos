@@ -1,0 +1,45 @@
+#!/usr/bin/env perl
+use v5.42;
+use FindBin;
+use lib "$FindBin::Bin/../lib";
+
+use App::Instagram::StaticFeed;
+use Getopt::Long qw(GetOptions);
+
+my %config = (
+    account_id   => '17841401838430534',
+    api_version  => 'v27.0',
+    image_dir    => "$FindBin::Bin/../docs/images/instagram",
+    image_prefix => '/images/instagram',
+    data_file    => "$FindBin::Bin/../docs/_data/photos.json",
+    max_width    => 960,
+    limit        => 30,
+);
+my $types = 'IMAGE,CAROUSEL_ALBUM';
+my $help;
+Getopt::Long::Configure(qw(no_auto_abbrev no_ignore_case));
+GetOptions(
+    'account-id=s'   => \$config{account_id},
+    'api-version=s'  => \$config{api_version},
+    'image-dir=s'    => \$config{image_dir},
+    'image-prefix=s' => \$config{image_prefix},
+    'data-file=s'    => \$config{data_file},
+    'max-width=i'    => \$config{max_width},
+    'limit=i'        => \$config{limit},
+    'types=s'        => \$types,
+    'help'           => \$help,
+) && !@ARGV or exit 2;
+
+if ($help) {
+    print <<'USAGE';
+Usage: bin/get-photos [--types IMAGE,CAROUSEL_ALBUM] [--limit 30]
+Options: --account-id --api-version --max-width --data-file --image-dir --image-prefix
+Set DAVORGS_PHOTOS_TOKEN to a read-only Graph API access token.
+USAGE
+    exit;
+}
+
+$config{types} = [split /,/, $types, -1];
+$config{token} = $ENV{DAVORGS_PHOTOS_TOKEN} // '';
+my $count = App::Instagram::StaticFeed->new(%config)->sync;
+say "Synced $count Instagram posts.";
