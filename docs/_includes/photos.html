@@ -40,7 +40,7 @@
         <p>{{ first_paragraph | escape }}</p>
         {% if paragraphs.size > 1 %}
           <details>
-            <summary>More of this caption</summary>
+            <summary>More...</summary>
             {% for extra_paragraph in paragraphs offset:1 %}
               <p>{{ extra_paragraph | escape }}</p>
             {% endfor %}

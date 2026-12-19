@@ -68,6 +68,7 @@ Dir.mktmpdir("photos-render-") do |dir|
   check(tiles[1].at_css("figcaption > p")&.text == "First line\nSecond line", "First paragraph should stay visible")
   disclosure = caption.at_css("details")
   check(disclosure && !disclosure.key?("open") && disclosure.at_css("summary"), "Extra paragraphs should start collapsed")
+  check(disclosure.at_css("summary").text == "More...", "Expected a short disclosure label")
   check(disclosure.css("p").map(&:text) == ["Café <strong>in town</strong>", "#photos"],
         "Extra paragraphs should preserve text and escape HTML")
   check(!disclosure.at_css("strong"), "Extra caption HTML was rendered")
