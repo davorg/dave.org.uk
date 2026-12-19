@@ -43,6 +43,20 @@
   overflow-wrap: anywhere;
 }
 
+.instagram-gallery .instagram-gallery__post figcaption p {
+  margin: 0;
+  font-size: inherit;
+}
+
+.instagram-gallery .instagram-gallery__post figcaption details,
+.instagram-gallery .instagram-gallery__post figcaption details p {
+  margin-top: .35rem;
+}
+
+.instagram-gallery .instagram-gallery__post figcaption summary {
+  cursor: pointer;
+}
+
 @media (min-width: 36em) {
   .instagram-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));

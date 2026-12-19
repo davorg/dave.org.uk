@@ -49,6 +49,8 @@ Dir.mktmpdir("photos-render-") do |dir|
   end
   remote_image = "https://images.dave.org.uk/instagram/#{photos.last.fetch(:id)}.jpg"
   photos.last[:image] = remote_image
+  photos[1][:caption] = "First line\r\nSecond line\r\n \t\r\nCafé <strong>in town</strong>\r\n\r\n\r\n#photos"
+  photos[2][:caption] = " \n\t "
 
   File.write(data, JSON.generate(photos))
   baseurl = "/preview"
@@ -56,9 +58,21 @@ Dir.mktmpdir("photos-render-") do |dir|
   tiles = page.css(".instagram-gallery figure")
   check(tiles.size == 10, "Expected one tile per fixture")
   check(page.at_css(%(link[href="#{baseurl}/assets/css/photos.css"])), "Missing local gallery CSS")
-  check(tiles[0].at_css("figcaption").text == photos[0][:caption], "Caption did not round-trip")
+  check(tiles[0].at_css("figcaption > p").text == photos[0][:caption], "Caption did not round-trip")
+  check(!tiles[0].at_css("details"), "A single paragraph with a line break should stay visible")
   check(!tiles[0].at_css("script"), "Caption HTML was rendered")
+  check(!tiles[2].at_css("figcaption"), "Blank captions should omit figcaption")
   check(!tiles[3].at_css("figcaption"), "Missing captions should omit figcaption")
+
+  caption = tiles[1].at_css("figcaption")
+  check(tiles[1].at_css("figcaption > p")&.text == "First line\nSecond line", "First paragraph should stay visible")
+  disclosure = caption.at_css("details")
+  check(disclosure && !disclosure.key?("open") && disclosure.at_css("summary"), "Extra paragraphs should start collapsed")
+  check(disclosure.css("p").map(&:text) == ["Café <strong>in town</strong>", "#photos"],
+        "Extra paragraphs should preserve text and escape HTML")
+  check(!disclosure.at_css("strong"), "Extra caption HTML was rendered")
+  check(tiles[1].at_css("a")["aria-label"] == "First line Second line — View on Instagram",
+        "Image link should use the visible paragraph")
   check(tiles[1].at_css(".instagram-gallery__type").text == "Video", "Video marker missing")
   check(tiles[4].at_css(".instagram-gallery__type").text == "Carousel", "Carousel marker missing")
   tiles.zip(photos).each do |tile, photo|
