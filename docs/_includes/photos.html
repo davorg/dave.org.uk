@@ -30,7 +30,7 @@
        aria-label="{% if first_paragraph %}{{ first_paragraph | replace: newline, ' ' | truncate: 100 | escape }} — {% endif %}View on Instagram">
       <img src="{{ photo.image | relative_url | escape }}" alt="" loading="lazy" decoding="async">
       {% if photo.type == 'CAROUSEL_ALBUM' %}
-        <span class="instagram-gallery__type">Carousel</span>
+        <span class="instagram-gallery__type instagram-gallery__type--carousel">Carousel</span>
       {% elsif photo.type == 'VIDEO' %}
         <span class="instagram-gallery__type">Video</span>
       {% endif %}

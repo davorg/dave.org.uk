@@ -35,6 +35,10 @@
   text-decoration: none;
 }
 
+.instagram-gallery .instagram-gallery__type--carousel {
+  font-size: .525rem;
+}
+
 .instagram-gallery .instagram-gallery__post figcaption {
   margin: .35rem 0 0;
   color: inherit;
@@ -58,6 +62,7 @@
 
 .instagram-gallery .instagram-gallery__post figcaption summary {
   cursor: pointer;
+  font-size: .7em;
 }
 
 @media (min-width: 36em) {
