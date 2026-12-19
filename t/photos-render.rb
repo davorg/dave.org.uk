@@ -51,6 +51,7 @@ Dir.mktmpdir("photos-render-") do |dir|
   photos.last[:image] = remote_image
   photos[1][:caption] = "First line\r\nSecond line\r\n \t\r\nCafé <strong>in town</strong>\r\n\r\n\r\n#photos"
   photos[2][:caption] = " \n\t "
+  photos.last.delete(:timestamp)
 
   File.write(data, JSON.generate(photos))
   baseurl = "/preview"
@@ -58,6 +59,11 @@ Dir.mktmpdir("photos-render-") do |dir|
   tiles = page.css(".instagram-gallery figure")
   check(tiles.size == 10, "Expected one tile per fixture")
   check(page.at_css(%(link[href="#{baseurl}/assets/css/photos.css"])), "Missing local gallery CSS")
+  date = tiles[8].at_css("a + time")
+  check(date && date["datetime"] == "2026-12-07" && date.text == "07, Dec, 2026",
+        "Expected the formatted post date immediately after the image link")
+  check(tiles[3].at_css("time"), "Dates should render on photos without captions")
+  check(!tiles.last.at_css("time"), "A missing timestamp should omit the date")
   check(tiles[0].at_css("figcaption > p").text == photos[0][:caption], "Caption did not round-trip")
   check(!tiles[0].at_css("details"), "A single paragraph with a line break should stay visible")
   check(!tiles[0].at_css("script"), "Caption HTML was rendered")
