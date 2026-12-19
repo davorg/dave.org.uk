@@ -39,16 +39,19 @@
   margin: .35rem 0 0;
   color: inherit;
   font-style: normal;
-  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
 .instagram-gallery .instagram-gallery__post figcaption p {
   margin: 0;
   font-size: inherit;
+  white-space: pre-line;
 }
 
-.instagram-gallery .instagram-gallery__post figcaption details,
+.instagram-gallery .instagram-gallery__post figcaption details {
+  margin-top: .5em;
+}
+
 .instagram-gallery .instagram-gallery__post figcaption details p {
   margin-top: .35rem;
 }
