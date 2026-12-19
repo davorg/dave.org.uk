@@ -1,0 +1,23 @@
+{% if site.data.photos and site.data.photos.size > 0 %}
+<link rel="stylesheet" href="{{ '/assets/css/photos.css' | relative_url }}">
+<div class="instagram-gallery">
+  {% for photo in site.data.photos %}
+  <figure class="instagram-gallery__post">
+    <a href="{{ photo.permalink | escape }}"
+       aria-label="{% if photo.caption != '' %}{{ photo.caption | strip_newlines | truncate: 100 | escape }} — {% endif %}View on Instagram">
+      <img src="{{ photo.image | relative_url | escape }}" alt="" loading="lazy" decoding="async">
+      {% if photo.type == 'CAROUSEL_ALBUM' %}
+        <span class="instagram-gallery__type">Carousel</span>
+      {% elsif photo.type == 'VIDEO' %}
+        <span class="instagram-gallery__type">Video</span>
+      {% endif %}
+    </a>
+    {% if photo.caption != '' %}
+      <figcaption>{{ photo.caption | escape }}</figcaption>
+    {% endif %}
+  </figure>
+  {% endfor %}
+</div>
+{% else %}
+<p><a href="https://www.instagram.com/davorg/">See @davorg’s photos on Instagram</a>.</p>
+{% endif %}

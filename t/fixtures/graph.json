@@ -1,0 +1,85 @@
+{
+  "data": [
+    {
+      "id": "17890000000000110",
+      "media_type": "IMAGE",
+      "media_url": "https://cdn.example.test/17890000000000110.jpg",
+      "permalink": "https://www.instagram.com/p/example0/",
+      "timestamp": "2026-12-15T08:30:00+0000",
+      "caption": "Café <script>alert(\"x\")</script> & Friends\n#photos"
+    },
+    {
+      "id": "17890000000000109",
+      "media_type": "VIDEO",
+      "media_url": "https://cdn.example.test/17890000000000109.mp4",
+      "permalink": "https://www.instagram.com/p/example1/",
+      "timestamp": "2026-12-14T08:30:00+0000",
+      "caption": "Post 1 #photos",
+      "thumbnail_url": "https://cdn.example.test/17890000000000109-preview.jpg"
+    },
+    {
+      "id": "17890000000000108",
+      "media_type": "IMAGE",
+      "media_url": "https://cdn.example.test/17890000000000108.jpg",
+      "permalink": "https://www.instagram.com/p/example2/",
+      "timestamp": "2026-12-13T08:30:00+0000",
+      "caption": "Post 2 #photos"
+    },
+    {
+      "id": "17890000000000107",
+      "media_type": "IMAGE",
+      "media_url": "https://cdn.example.test/17890000000000107.jpg",
+      "permalink": "https://www.instagram.com/p/example3/",
+      "timestamp": "2026-12-12T08:30:00+0000"
+    },
+    {
+      "id": "17890000000000106",
+      "media_type": "CAROUSEL_ALBUM",
+      "media_url": "https://cdn.example.test/17890000000000106.mp4",
+      "permalink": "https://www.instagram.com/p/example4/",
+      "timestamp": "2026-12-11T08:30:00+0000",
+      "caption": "Post 4 #photos",
+      "thumbnail_url": "https://cdn.example.test/17890000000000106-preview.jpg"
+    },
+    {
+      "id": "17890000000000105",
+      "media_type": "IMAGE",
+      "media_url": "https://cdn.example.test/17890000000000105.jpg",
+      "permalink": "https://www.instagram.com/p/example5/",
+      "timestamp": "2026-12-10T08:30:00+0000",
+      "caption": "Post 5 #photos"
+    },
+    {
+      "id": "17890000000000104",
+      "media_type": "IMAGE",
+      "media_url": "https://cdn.example.test/17890000000000104.jpg",
+      "permalink": "https://www.instagram.com/p/example6/",
+      "timestamp": "2026-12-09T08:30:00+0000",
+      "caption": "Post 6 #photos"
+    },
+    {
+      "id": "17890000000000103",
+      "media_type": "IMAGE",
+      "media_url": "https://cdn.example.test/17890000000000103.jpg",
+      "permalink": "https://www.instagram.com/p/example7/",
+      "timestamp": "2026-12-08T08:30:00+0000",
+      "caption": "Post 7 #photos"
+    },
+    {
+      "id": "17890000000000102",
+      "media_type": "IMAGE",
+      "media_url": "https://cdn.example.test/17890000000000102.jpg",
+      "permalink": "https://www.instagram.com/p/example8/",
+      "timestamp": "2026-12-07T08:30:00+0000",
+      "caption": "Post 8 #photos"
+    },
+    {
+      "id": "17890000000000101",
+      "media_type": "IMAGE",
+      "media_url": "https://cdn.example.test/17890000000000101.jpg",
+      "permalink": "https://www.instagram.com/p/example9/",
+      "timestamp": "2026-12-06T08:30:00+0000",
+      "caption": "Post 9 #photos"
+    }
+  ]
+}

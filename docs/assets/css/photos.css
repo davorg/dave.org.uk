@@ -1,0 +1,56 @@
+.instagram-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.instagram-gallery .instagram-gallery__post {
+  display: block;
+  margin: 0;
+  min-width: 0;
+}
+
+.instagram-gallery .instagram-gallery__post a {
+  display: block;
+  position: relative;
+}
+
+.instagram-gallery .instagram-gallery__post img {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.instagram-gallery .instagram-gallery__type {
+  position: absolute;
+  right: .5rem;
+  bottom: .5rem;
+  padding: .2rem .45rem;
+  border-radius: .25rem;
+  background: #222;
+  color: #fff;
+  font-size: .75rem;
+  text-decoration: none;
+}
+
+.instagram-gallery .instagram-gallery__post figcaption {
+  margin: .35rem 0 0;
+  color: inherit;
+  font-style: normal;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 36em) {
+  .instagram-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64em) {
+  .instagram-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

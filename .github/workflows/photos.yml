@@ -1,0 +1,97 @@
+name: Instagram photos
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A refresh holds the Pages lock through its deploy, like the weekly job.
+# Pull request checks run in a separate group and cannot publish.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('photos-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.42.3'
+          install-modules-with: cpanm
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+      - run: prove -Ilib -lr t
+
+  render:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: docs
+      - run: bundle exec ruby ../t/photos-render.rb
+        working-directory: docs
+
+  sync:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+      - uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.42.3'
+          install-modules-with: cpanm
+          enable-modules-cache: false
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+      - name: Fetch and validate Instagram photos
+        env:
+          DAVORGS_PHOTOS_TOKEN: ${{ secrets.DAVORGS_PHOTOS_TOKEN }}
+        run: perl -Ilib bin/get-photos
+      - name: Push gallery changes
+        id: commit
+        run: |
+          git add -A -- docs/_data/photos.json docs/images/instagram/
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh Instagram gallery'
+          git push
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.sha != ''
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.sync.outputs.sha }}

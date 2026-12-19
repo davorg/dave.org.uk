@@ -1,7 +1,7 @@
 name: Build weekly data and deploy site
 
 on:
-  # Runs on at midnight on Saturday (00:00 on Sunday)
+  # Saturday at 00:00 UTC.
   schedule:
     - cron: '0 0 * * 6'
 
@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   data_build:
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
     runs-on: ubuntu-latest
     container:
       image: davorg/laststats:latest
@@ -31,50 +33,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
       - name: Generate LastFM stats
         run: laststats --format json > docs/data/laststats.json
       - name: Datestamp
         run: echo `date` > docs/data/date.dat
-      - name: Commit new page
+      - name: Commit weekly data
+        id: commit
         run: |
           git config --global --add safe.directory /__w/dave.org.uk/dave.org.uk
-          GIT_STATUS=$(git status --porcelain docs)
+          GIT_STATUS=$(git status --porcelain -- docs/data/laststats.json docs/data/date.dat)
           echo $GIT_STATUS
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add docs/
+          git add -- docs/data/laststats.json docs/data/date.dat
           if [ "$GIT_STATUS" != "" ]; then git commit -m "Weekly data build"; fi
           if [ "$GIT_STATUS" != "" ]; then git push; fi
-      
-  # Build job
-  build:
-    needs: data_build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Why oh why
-        run: git pull
-      - name: Sanity check
-        run:  cat docs/data/date.dat
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
-      - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./docs
-          destination: ./_site
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-  # Deployment job
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+    needs: data_build
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.data_build.outputs.sha }}
