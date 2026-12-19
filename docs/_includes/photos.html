@@ -1,10 +1,33 @@
 {% if site.data.photos and site.data.photos.size > 0 %}
+{% capture newline %}
+{% endcapture %}
 <link rel="stylesheet" href="{{ '/assets/css/photos.css' | relative_url }}">
 <div class="instagram-gallery">
   {% for photo in site.data.photos %}
+  {%- assign caption = photo.caption | strip -%}
+  {%- assign paragraphs = '' | split: ',' -%}
+  {%- assign paragraph = '' -%}
+  {%- assign lines = caption | split: newline -%}
+  {%- for line in lines -%}
+    {%- assign text = line | strip -%}
+    {%- if text == '' -%}
+      {%- if paragraph != '' -%}
+        {%- assign paragraphs = paragraphs | push: paragraph -%}
+        {%- assign paragraph = '' -%}
+      {%- endif -%}
+    {%- elsif paragraph == '' -%}
+      {%- assign paragraph = text -%}
+    {%- else -%}
+      {%- assign paragraph = paragraph | append: newline | append: text -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if paragraph != '' -%}
+    {%- assign paragraphs = paragraphs | push: paragraph -%}
+  {%- endif -%}
+  {%- assign first_paragraph = paragraphs | first -%}
   <figure class="instagram-gallery__post">
     <a href="{{ photo.permalink | escape }}"
-       aria-label="{% if photo.caption != '' %}{{ photo.caption | strip_newlines | truncate: 100 | escape }} — {% endif %}View on Instagram">
+       aria-label="{% if first_paragraph %}{{ first_paragraph | replace: newline, ' ' | truncate: 100 | escape }} — {% endif %}View on Instagram">
       <img src="{{ photo.image | relative_url | escape }}" alt="" loading="lazy" decoding="async">
       {% if photo.type == 'CAROUSEL_ALBUM' %}
         <span class="instagram-gallery__type">Carousel</span>
@@ -12,8 +35,18 @@
         <span class="instagram-gallery__type">Video</span>
       {% endif %}
     </a>
-    {% if photo.caption != '' %}
-      <figcaption>{{ photo.caption | escape }}</figcaption>
+    {% if first_paragraph %}
+      <figcaption>
+        <p>{{ first_paragraph | escape }}</p>
+        {% if paragraphs.size > 1 %}
+          <details>
+            <summary>More of this caption</summary>
+            {% for extra_paragraph in paragraphs offset:1 %}
+              <p>{{ extra_paragraph | escape }}</p>
+            {% endfor %}
+          </details>
+        {% endif %}
+      </figcaption>
     {% endif %}
   </figure>
   {% endfor %}
