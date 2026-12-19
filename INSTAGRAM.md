@@ -26,6 +26,9 @@ perl -Ilib bin/get-photos --types IMAGE,CAROUSEL_ALBUM,VIDEO --limit 30
 
 For a persistent change, update the wrapper’s defaults. Run
 `bin/get-photos --help` for account, version, width and output overrides.
+The public `--image-prefix` defaults to `/images/instagram` and also accepts
+an HTTPS URL such as `https://images.dave.org.uk/instagram`. The JPEGs are
+written to the directory configured by `--image-dir`.
 Use a dedicated image directory because the sync removes unreferenced
 media-ID JPEGs after it has validated new stills and written the new metadata.
 An ordinary refresh failure keeps the previous gallery. Raising the width

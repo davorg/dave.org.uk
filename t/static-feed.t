@@ -76,6 +76,7 @@ subtest 'defaults, opt-in video, cache reuse and caption edits' => sub {
     is $data->[0]{caption}, "Café <script>alert(\"x\")</script> & Friends\n#photos", 'caption preserved';
     is $data->[2]{caption}, '', 'missing caption is empty';
     is $data->[0]{id}, $sample[0]{id}, 'ID retains all digits';
+    is $data->[0]{image}, "/images/instagram/$sample[0]{id}.jpg", 'uses the local image prefix';
     like $before->{metadata}, qr/"id"\s*:\s*"$sample[0]{id}"/, 'ID is a JSON string';
     unlike $before->{metadata}, qr/cdn\.example|fixture-token|paging/, 'metadata contains only public fields';
     is dimensions(catfile($config{image_dir}, "$data->[0]{id}.jpg")), '24x12', 'resized proportionally';
@@ -214,6 +215,20 @@ subtest 'failure preserves old files and success prunes obsolete IDs' => sub {
         'only referenced IDs remain on disk after success';
 };
 
+subtest 'an HTTPS prefix generates a full public image URL' => sub {
+    my %config = setup();
+    my @requests;
+    my $http = fixture_http({ '' => { data => [$sample[0]] } }, \@requests);
+    my $feed = App::Instagram::StaticFeed->new(
+        %config, http => $http, image_prefix => 'https://images.dave.org.uk/instagram',
+    );
+
+    is $feed->sync, 1;
+    my $data = $json->decode(read_file($config{data_file}));
+    is $data->[0]{image}, "https://images.dave.org.uk/instagram/$sample[0]{id}.jpg";
+    ok -f catfile($config{image_dir}, "$sample[0]{id}.jpg"), 'still writes the JPEG to the local output directory';
+};
+
 subtest 'invalid configuration is rejected' => sub {
     my %config = setup();
     eval { App::Instagram::StaticFeed->new(%config, types => ['MOVIE']) };
@@ -222,6 +237,12 @@ subtest 'invalid configuration is rejected' => sub {
     like $@, qr/Invalid post limit/;
     eval { App::Instagram::StaticFeed->new(%config, max_width => 0) };
     like $@, qr/Invalid maximum image width/;
+    for my $prefix ('http://images.example.test', '//images.example.test',
+                    'https://user@images.example.test', 'https://images.example.test?query',
+                    'https://images.example.test#fragment') {
+        eval { App::Instagram::StaticFeed->new(%config, image_prefix => $prefix) };
+        like $@, qr/public image prefix/, "rejects $prefix";
+    }
 };
 
 done_testing;

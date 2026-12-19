@@ -34,8 +34,11 @@ class App::Instagram::StaticFeed {
         die "An Instagram access token is required\n" unless $token =~ /\A[!-~]+\z/;
         die "Invalid maximum image width\n" unless $max_width =~ /\A[1-9][0-9]*\z/;
         die "Invalid post limit\n" unless $limit =~ /\A[1-9][0-9]*\z/;
-        die "Use a root-relative public image prefix\n"
-            unless $image_prefix =~ m{\A(?:/[a-zA-Z0-9_-]+)+\z};
+        if (!_text($image_prefix) || $image_prefix !~ m{\A(?:/[a-zA-Z0-9_-]+)+\z}) {
+            die "Use a root-relative path or an HTTPS URL without a query or fragment for the public image prefix\n"
+                unless _https($image_prefix) && $image_prefix !~ /[?#]/;
+            $image_prefix =~ s{/+\z}{};
+        }
         my %valid = map { $_ => 1 } qw(IMAGE CAROUSEL_ALBUM VIDEO);
         die "Supply a list of Instagram media types\n" unless ref $types eq 'ARRAY' && @$types;
         for my $type (@$types) {

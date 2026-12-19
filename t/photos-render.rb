@@ -7,11 +7,11 @@ def check(condition, message)
   abort message unless condition
 end
 
-def build(source, destination)
+def build(source, destination, baseurl: "")
   built = system(
     {"JEKYLL_ENV" => "production"},
     "bundle", "exec", "jekyll", "build", "--source", source,
-    "--destination", destination, "--baseurl", ""
+    "--destination", destination, "--baseurl", baseurl
   )
   check(built, "Jekyll build failed")
   html = File.read(File.join(destination, "snapping", "index.html"))
@@ -47,11 +47,15 @@ Dir.mktmpdir("photos-render-") do |dir|
       type: post.fetch("media_type"), permalink: post.fetch("permalink"), image: "/images/instagram/#{name}"
     }
   end
+  remote_image = "https://images.dave.org.uk/instagram/#{photos.last.fetch(:id)}.jpg"
+  photos.last[:image] = remote_image
+
   File.write(data, JSON.generate(photos))
-  page = build(source, destination)
+  baseurl = "/preview"
+  page = build(source, destination, baseurl: baseurl)
   tiles = page.css(".instagram-gallery figure")
   check(tiles.size == 10, "Expected one tile per fixture")
-  check(page.at_css('link[href="/assets/css/photos.css"]'), "Missing local gallery CSS")
+  check(page.at_css(%(link[href="#{baseurl}/assets/css/photos.css"])), "Missing local gallery CSS")
   check(tiles[0].at_css("figcaption").text == photos[0][:caption], "Caption did not round-trip")
   check(!tiles[0].at_css("script"), "Caption HTML was rendered")
   check(!tiles[3].at_css("figcaption"), "Missing captions should omit figcaption")
@@ -62,8 +66,13 @@ Dir.mktmpdir("photos-render-") do |dir|
     image = link.at_css("img")
     check(link["href"] == photo[:permalink] && link["aria-label"].end_with?("View on Instagram"),
           "Missing permalink or accessible name")
-    check(image["src"] == photo[:image] && image["loading"] == "lazy", "Expected a local lazy-loaded still")
-    check(File.file?(File.join(destination, image["src"])), "A gallery image is missing from the site")
+    check(image["loading"] == "lazy", "Expected a lazy-loaded still")
+    if photo[:image] == remote_image
+      check(image["src"] == remote_image, "The HTTPS image URL changed during rendering")
+    else
+      check(image["src"] == baseurl + photo[:image], "The local image URL is missing the base path")
+      check(File.file?(File.join(destination, photo[:image])), "A gallery image is missing from the site")
+    end
   end
   check(!page.at_css(".instagram-gallery script"), "Gallery depends on JavaScript")
 end
