@@ -19,6 +19,7 @@
   display: block;
   width: 100%;
   min-width: 0;
+  margin-bottom: 0;
   aspect-ratio: 1;
   object-fit: cover;
 }
@@ -37,6 +38,14 @@
 
 .instagram-gallery .instagram-gallery__type--carousel {
   font-size: .525rem;
+}
+
+.instagram-gallery .instagram-gallery__date {
+  display: block;
+  margin-top: .2rem;
+  font-size: .525rem;
+  line-height: 1.25;
+  text-align: right;
 }
 
 .instagram-gallery .instagram-gallery__post figcaption {

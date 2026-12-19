@@ -35,6 +35,9 @@
         <span class="instagram-gallery__type">Video</span>
       {% endif %}
     </a>
+    {% if photo.timestamp and photo.timestamp != '' %}
+      <time class="instagram-gallery__date" datetime="{{ photo.timestamp | date: '%Y-%m-%d' }}">{{ photo.timestamp | date: '%d, %b, %Y' }}</time>
+    {% endif %}
     {% if first_paragraph %}
       <figcaption>
         <p>{{ first_paragraph | escape }}</p>
