@@ -27,7 +27,7 @@ Dir.mktmpdir("photos-render-") do |dir|
   destination = File.join(dir, "_site")
   FileUtils.mkdir_p(source)
   Dir.children(Dir.pwd).each do |name|
-    next if name.start_with?(".") || name == "_site"
+    next if name.start_with?(".") || %w[_site vendor].include?(name)
     FileUtils.cp_r(name, source)
   end
 
