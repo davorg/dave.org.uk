@@ -1,4 +1,4 @@
-remote_theme: "davorg/minimal-improvements@v0.5.0"
+remote_theme: "davorg/minimal-improvements@v0.6.0"
 
 plugins:
   - jekyll-remote-theme
@@ -23,6 +23,11 @@ analytics:
   provider: "google-gtag"
   google:
     tracking_id: "G-XYYWCL6B9R"
+
+adsense:
+  client: "ca-pub-1486883079150066"
+
+share_services: [facebook, linkedin, bluesky]
 
 atom_feed:
   hide: true
